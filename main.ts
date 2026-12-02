@@ -6,7 +6,7 @@
 // Deterministic: no clock, no randomness; a work counter (line solves plus
 // enumerated placements) bounds the search, so two runs always write the same
 // bytes. Unknown cells are written as '.'.
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const UNKNOWN = 0;
@@ -564,4 +564,8 @@ for (const id of readdirSync(I).sort()) {
   }
   mkdirSync(join(O, id), { recursive: true });
   writeFileSync(join(O, id, 'solution.txt'), out.join('\n') + '\n');
+  // Outputs are collected by another user: leave them world-readable
+  // whatever the sandbox umask is (file 0644, directory 0755).
+  chmodSync(join(O, id), 0o755);
+  chmodSync(join(O, id, 'solution.txt'), 0o644);
 }
